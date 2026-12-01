@@ -1,0 +1,58 @@
+name: Build OpenGuardKids Windows Installer
+
+on:
+  push:
+    branches:
+      - feat/agent-exe-build
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        # Đổi thành '.' nếu thư mục agent/ và common/ nằm ngay ở gốc repository
+        working-directory: OpenGuardKids
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r agent/requirements.txt
+          pip install pyinstaller
+
+      - name: Build ogk-agent.exe with PyInstaller
+        run: |
+          pyinstaller --onefile --name ogk-agent `
+            --paths common `
+            --paths agent `
+            --add-data "common/ogk_common/data/classification.csv;ogk_common/data" `
+            --hidden-import win32timezone `
+            --hidden-import servicemanager `
+            --hidden-import win32serviceutil `
+            --hidden-import win32service `
+            --hidden-import win32event `
+            --hidden-import win32ts `
+            --hidden-import win32profile `
+            --hidden-import win32security `
+            --hidden-import pystray._win32 `
+            --hidden-import PIL._tkinter_finder `
+            agent/entrypoint.py
+
+      - name: Compile Setup_OpenGuardKids.exe with Inno Setup
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" agent\setup_child.iss
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Setup_OpenGuardKids
+          path: OpenGuardKids/dist/Setup_OpenGuardKids.exe
