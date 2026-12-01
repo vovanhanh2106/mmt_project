@@ -1,5 +1,6 @@
-"""Dịch vụ Windows (LocalSystem). Cài: python -m ogk_agent service install. KHÔNG ẩn dịch vụ: hiển thị bình thường trong services.msc."""
-import logging, servicemanager, socket, sys, win32event, win32service, win32serviceutil
+"""Dịch vụ Windows (LocalSystem). Cài: python -m ogk_agent service install (hoặc ogk-agent.exe service install).
+KHÔNG ẩn dịch vụ: hiển thị bình thường trong services.msc."""
+import logging, os, servicemanager, sys, win32event, win32service, win32serviceutil
 from . import config as C
 
 
@@ -15,12 +16,22 @@ class OGKService(win32serviceutil.ServiceFramework):
 
     def SvcStop(self):
         self.ReportServiceStatus(win32service.SERVICE_STOP_PENDING)
-        if self.rt: self.rt.stop.set()
+        if self.rt:
+            self.rt.stop.set()
         win32event.SetEvent(self.hStop)
 
     def SvcDoRun(self):
-        logging.basicConfig(filename=str(C.home() / "agent.log"), level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-        servicemanager.LogMsg(servicemanager.EVENTLOG_INFORMATION_TYPE, servicemanager.PYS_SERVICE_STARTED, (self._svc_name_, ""))
+        os.makedirs(C.home(), exist_ok=True)
+        logging.basicConfig(
+            filename=str(C.home() / "agent.log"),
+            level=logging.INFO,
+            format="%(asctime)s %(name)s %(message)s",
+        )
+        servicemanager.LogMsg(
+            servicemanager.EVENTLOG_INFORMATION_TYPE,
+            servicemanager.PYS_SERVICE_STARTED,
+            (self._svc_name_, ""),
+        )
         from .runtime import AgentRuntime
         self.rt = AgentRuntime()
         self.rt.run()
@@ -28,6 +39,8 @@ class OGKService(win32serviceutil.ServiceFramework):
 
 def main(argv):
     if len(argv) == 1:
-        servicemanager.Initialize(); servicemanager.PrepareToHostSingle(OGKService); servicemanager.StartServiceCtrlDispatcher()
+        servicemanager.Initialize()
+        servicemanager.PrepareToHostSingle(OGKService)
+        servicemanager.StartServiceCtrlDispatcher()
     else:
-        win32serviceutil.HandleCommandLine(OGKService, argv=["ogk"] + argv[1:])
+        win32serviceutil.HandleCommandLine(OGKService, argv=[sys.executable] + argv[1:])
