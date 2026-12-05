@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}OpenGuard Kids{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="brand" aria-label="OpenGuard Kids – trang chủ">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.5 5 6.6v8.2c0 6.8 4.5 12.2 11 14.7 6.5-2.5 11-7.9 11-14.7V6.6L16 2.5Z" fill="var(--violet)"/><path d="M10.5 16.2l4 4 7.2-8" fill="none" stroke="var(--on-violet)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    OpenGuard Kids
+  </a>
+  <span class="tag">Công cụ đồng hành cùng con, không phải phần mềm theo dõi lén</span>
+  <span id="who"></span>
+  <button id="logout" class="ghost hidden">Đăng xuất</button>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

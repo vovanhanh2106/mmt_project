@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập – OpenGuard Kids{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="cover">
+    <h1>Cùng con thống nhất giờ dùng máy</h1>
+    <p>Một cuốn sổ liên lạc chung giữa bố mẹ và con: luật rõ ràng, lý do rõ ràng, ai cũng xem được.</p>
+    <ul>
+      <li>Con luôn thấy biểu tượng và biết máy ghi nhận gì</li>
+      <li>Con xin thêm giờ được, bố mẹ trả lời được</li>
+      <li>Không đọc tin nhắn, không chụp màn hình</li>
+    </ul>
+  </section>
+  <section class="auth-form">
+    <div class="card">
+      <h2>Đăng nhập phụ huynh</h2>
+      <label>Email <input id="email" type="email" autocomplete="username"></label>
+      <label>Mật khẩu <input id="password" type="password" autocomplete="current-password"></label>
+      <label>Mã 2FA (nếu đã bật) <input id="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+      <div class="row"><button id="login">Đăng nhập</button><button id="register" class="ghost">Tạo tài khoản</button></div>
+      <p id="msg" class="msg" role="alert"></p>
+      <details><summary>Tạo tài khoản mới</summary>
+        <label>Tên hiển thị (con sẽ thấy tên này khi xem ai đặt luật) <input id="dname" maxlength="100" placeholder="Ví dụ: Mẹ Lan"></label>
+        <small>Mật khẩu tối thiểu 10 ký tự, gồm chữ hoa, chữ thường và số.</small>
+      </details>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/login.js"></script>{% endblock %}
