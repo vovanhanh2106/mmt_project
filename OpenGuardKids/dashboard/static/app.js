@@ -26,3 +26,5 @@ const OGK = {
     lo.addEventListener("click", async () => { await OGK.api("POST", "/api/auth/logout"); location.href = "/login"; });
   }
 };
+
+
